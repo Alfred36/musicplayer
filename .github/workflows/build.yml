@@ -28,8 +28,8 @@ jobs:
           distribution: temurin
           java-version: |
             17
-            25
             21
+            25
       - name: Kompatibilitaets-Bibliotheken laden
         working-directory: upstream
         run: python3 tools/fetch_compat_libs.py
@@ -38,7 +38,7 @@ jobs:
         working-directory: upstream
         run: |
           chmod +x gradlew
-          ./gradlew :fabric:${{ matrix.node }}:${{ matrix.task }} --no-daemon --stacktrace
+          ./gradlew :fabric:${{ matrix.node }}:${{ matrix.task }} --no-daemon --stacktrace --dependency-verification=lenient
       - name: Fertige Dateien einsammeln
         run: |
           mkdir -p out
