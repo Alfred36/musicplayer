@@ -9,40 +9,38 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          
-node: "1.21.1"
-          task: remapJar
-node: "26.2"
-        task: jar
-steps:
-uses: actions/checkout@v4
-name: Original-Mod laden (fester Stand)
-run: |
-  git clone https://github.com/KURONAMI333/music-disc-maker upstream
-  git -C upstream checkout 2b826c227c52447df9f8601fbf350ef790231b6e
-name: Anpassungen einspielen
-run: python3 apply_patch.py upstream
-uses: actions/setup-java@v4
-with:
-  distribution: temurin
-  java-version: |
-    17
-    25
-    21
-name: Kompatibilitaets-Bibliotheken laden
-working-directory: upstream
-run: python3 tools/fetch_compat_libs.py
-uses: gradle/actions/setup-gradle@v4
-name: Bauen (${{ matrix.node }})
-working-directory: upstream
-run: |
-  chmod +x gradlew./gradlew :fabric:${{ matrix.node }}:${{ matrix.task }} --no-daemon --stacktrace
-name: Fertige Dateien einsammeln
-run: |
-  mkdir -p out
-  find upstream/fabric -path '/build/libs/.jar' ! -name '-sources.jar' ! -name '-dev.jar' -exec cp {} out/ ;
-  ls -la out
-uses: actions/upload-artifact@v4
-with:
-  name: music-disc-maker-custom-${{ matrix.node }}
-  path: out/*.jar
+          - node: "26.3"
+            task: jar
+    steps:
+      - uses: actions/checkout@v4
+      - name: Original-Mod laden (fester Stand)
+        run: |
+          git clone https://github.com/KURONAMI333/music-disc-maker upstream
+          git -C upstream checkout 2b826c227c52447df9f8601fbf350ef790231b6e
+      - name: Anpassungen einspielen
+        run: python3 .github/workflows/apply_patch.py upstream
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            17
+            25
+            21
+      - name: Kompatibilitaets-Bibliotheken laden
+        working-directory: upstream
+        run: python3 tools/fetch_compat_libs.py
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Bauen (${{ matrix.node }})
+        working-directory: upstream
+        run: |
+          chmod +x gradlew
+          ./gradlew :fabric:${{ matrix.node }}:${{ matrix.task }} --no-daemon --stacktrace
+      - name: Fertige Dateien einsammeln
+        run: |
+          mkdir -p out
+          find upstream/fabric -path '*/build/libs/*.jar' ! -name '*-sources.jar' ! -name '*-dev.jar' -exec cp {} out/ \;
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: music-disc-maker-custom-${{ matrix.node }}
+          path: out/*.jar
