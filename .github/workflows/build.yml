@@ -11,6 +11,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - node: "1.21.1"
+            task: remapJar
           - node: "26.3"
             task: jar
 
@@ -25,10 +27,33 @@ jobs:
       - name: Anpassungen einspielen
         run: python3 apply_patch.py upstream
 
+      - name: Loom-Mappings-Hash korrigieren
+        working-directory: upstream
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+
+          path = Path("gradle/canonicalize-loom-mappings.gradle")
+          content = path.read_text()
+
+          old = "589dbe43abdfc0fe9d1b73a9652acd197a8d7adb885c268d73f6740b5a13e7e5"
+          new = "1c3f09df4e6c6e8a8b0a1d82fff684177c2a05473f473ac53e0bb966a699c888"
+
+          if old not in content:
+              raise SystemExit("Alter Mapping-Hash nicht gefunden – Datei unverändert.")
+
+          path.write_text(content.replace(old, new, 1))
+          print("Loom-Mappings-Hash aktualisiert.")
+
+          PY
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "25"
+          java-version: |
+            17
+            25
+            21
 
       - name: Kompatibilitaets-Bibliotheken laden
         working-directory: upstream
@@ -53,4 +78,3 @@ jobs:
           name: music-disc-maker-custom-${{ matrix.node }}
           path: out/*.jar
 ```
-
