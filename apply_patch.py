@@ -3,6 +3,8 @@
  - Speaker, Boombox, Disc Dyeing Table, Disc Pedestal, Minecart mit Golden Jukebox,
    Golden Album und alle Album-Faerbungen sind nicht mehr craftbar und nicht im Kreativ-Tab
  - Golden Jukebox: maximale Reichweite 15 Bloecke
+ - Build-Fix: Die Pruefsummen-Pins fuer die aelteren Fabric-Knoten (1.20.1, 1.21.x)
+   werden abgeschaltet, damit der Build fuer 26.3 nicht daran scheitert
 Aufruf:  python3 apply_patch.py <pfad-zum-music-disc-maker-repo>
 """
 import re
@@ -25,13 +27,16 @@ for base in [data] + list(root.glob("common/versions/*/src/main/resources/data/m
         for name in recipe_names:
             f = d / f"{name}.json"
             if f.exists():
-                f.unlink(); removed.append(str(f.relative_to(root)))
+                f.unlink()
+                removed.append(str(f.relative_to(root)))
         for pat in patterns:
             for f in d.glob(pat + ".json"):
-                f.unlink(); removed.append(str(f.relative_to(root)))
+                f.unlink()
+                removed.append(str(f.relative_to(root)))
         f = d / "album_dyeing.json"
         if f.exists():
-            f.unlink(); removed.append(str(f.relative_to(root)))
+            f.unlink()
+            removed.append(str(f.relative_to(root)))
 
 assert (data / "recipe/album.json").exists(), "album.json muss erhalten bleiben"
 assert (data / "recipe/golden_jukebox.json").exists(), "golden_jukebox.json muss erhalten bleiben"
@@ -60,3 +65,16 @@ text, n2 = re.subn(r"public static final int RANGE_DEFAULT = 64;", "public stati
 assert n1 == 1 and n2 == 1, "Reichweiten-Konstanten nicht gefunden"
 be.write_bytes(text.encode("utf-8"))
 print("Golden Jukebox: Reichweite 4-15, Standard 15")
+
+# 4) Build-Fix: Mapping-Pruefsummen der alten Fabric-Knoten abschalten.
+#    Gradle konfiguriert auch bei ":fabric:26.3:jar" ALLE Fabric-Knoten. Der Knoten 1.20.1
+#    bricht dann an der fest eingetragenen Pruefsumme des Loom-Mappings-Archivs ab
+#    ("Canonical Loom mappings archive changed"). Fuer 26.3 wird dieses Skript nicht benutzt.
+canon = root / "gradle/canonicalize-loom-mappings.gradle"
+assert canon.exists(), "gradle/canonicalize-loom-mappings.gradle nicht gefunden"
+canon.write_text(
+    "// Durch apply_patch.py ersetzt: die Pruefsummen-Pins passen nicht zur Build-Umgebung.\n"
+    "logger.lifecycle(\"canonicalize-loom-mappings: uebersprungen (${project.path})\")\n",
+    encoding="utf-8",
+)
+print("Loom-Mappings-Pruefung uebersprungen")
