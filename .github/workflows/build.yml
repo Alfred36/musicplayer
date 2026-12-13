@@ -18,7 +18,11 @@ jobs:
           git clone https://github.com/KURONAMI333/music-disc-maker upstream
           git -C upstream checkout 2b826c227c52447df9f8601fbf350ef790231b6e
       - name: Anpassungen einspielen
-        run: python3 .github/workflows/apply_patch.py upstream
+        run: |
+          PATCH=$(find . -name apply_patch.py -not -path './upstream/*' | head -n 1)
+          echo "Patch-Datei: $PATCH"
+          if [ -z "$PATCH" ]; then echo "apply_patch.py wurde im Repo nicht gefunden"; exit 1; fi
+          python3 "$PATCH" upstream
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
