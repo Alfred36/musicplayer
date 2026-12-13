@@ -1,0 +1,45 @@
+name: build-custom-music-disc-maker
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Original-Mod laden (fester Stand)
+        run: |
+          git clone https://github.com/KURONAMI333/music-disc-maker upstream
+          git -C upstream checkout 2b826c227c52447df9f8601fbf350ef790231b6e
+
+      - name: Anpassungen einspielen
+        run: python3 apply_patch.py upstream
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: |
+            21
+            17
+
+      - name: Kompatibilitaets-Bibliotheken laden
+        working-directory: upstream
+        run: python3 tools/fetch_compat_libs.py
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Fabric 1.21.1 bauen
+        working-directory: upstream
+        run: ./gradlew :fabric:1.21.1:remapJar --no-daemon --stacktrace
+
+      - name: Fertige Dateien einsammeln
+        run: |
+          mkdir -p out
+          find upstream/fabric -path '*/build/libs/*.jar' ! -name '*-sources.jar' ! -name '*-dev*.jar' -exec cp {} out/ \;
+          ls -la out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: music-disc-maker-custom
+          path: out/*.jar
