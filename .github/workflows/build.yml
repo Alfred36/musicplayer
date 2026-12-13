@@ -1,7 +1,10 @@
+```yaml
 name: build-custom-music-disc-maker
+
 on:
   workflow_dispatch:
   push:
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -9,10 +12,9 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - node: "1.21.1"
-            task: remapJar
           - node: "26.3"
             task: jar
+
     steps:
       - uses: actions/checkout@v4
 
@@ -27,10 +29,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: |
-            17
-            25
-            21
+          java-version: "25"
 
       - name: Kompatibilitaets-Bibliotheken laden
         working-directory: upstream
@@ -54,3 +53,5 @@ jobs:
         with:
           name: music-disc-maker-custom-${{ matrix.node }}
           path: out/*.jar
+```
+
