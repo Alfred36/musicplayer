@@ -1,9 +1,7 @@
 name: build-custom-music-disc-maker
-
 on:
   workflow_dispatch:
   push:
-
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -11,70 +9,40 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - node: "1.21.1"
-            task: remapJar
-          - node: "26.3"
-            task: jar
-
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: Original-Mod laden (fester Stand)
-        run: |
-          git clone https://github.com/KURONAMI333/music-disc-maker upstream
-          git -C upstream checkout 2b826c227c52447df9f8601fbf350ef790231b6e
-
-      - name: Anpassungen einspielen
-        run: python3 apply_patch.py upstream
-
-      - name: Loom-Mappings-Hash korrigieren
-        working-directory: upstream
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-
-          path = Path("gradle/canonicalize-loom-mappings.gradle")
-          content = path.read_text()
-
-          old = "589dbe43abdfc0fe9d1b73a9652acd197a8d7adb885c268d73f6740b5a13e7e5"
-          new = "1c3f09df4e6c6e8a8b0a1d82fff684177c2a05473f473ac53e0bb966a699c888"
-
-          if old not in content:
-              raise SystemExit("Alter Mapping-Hash nicht gefunden – Datei unverändert.")
-
-          path.write_text(content.replace(old, new, 1))
-          print("Loom-Mappings-Hash aktualisiert.")
-
-          PY
-
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: |
-            17
-            25
-            21
-
-      - name: Kompatibilitaets-Bibliotheken laden
-        working-directory: upstream
-        run: python3 tools/fetch_compat_libs.py
-
-      - uses: gradle/actions/setup-gradle@v4
-
-      - name: Bauen (${{ matrix.node }})
-        working-directory: upstream
-        run: |
-          chmod +x gradlew
-          ./gradlew :fabric:${{ matrix.node }}:${{ matrix.task }} --no-daemon --stacktrace
-
-      - name: Fertige Dateien einsammeln
-        run: |
-          mkdir -p out
-          find upstream/fabric -path '*/build/libs/*.jar' ! -name '*-sources.jar' ! -name '*-dev*.jar' -exec cp {} out/ \;
-          ls -la out
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: music-disc-maker-custom-${{ matrix.node }}
-          path: out/*.jar
-```
+          
+node: "1.21.1"
+          task: remapJar
+node: "26.2"
+        task: jar
+steps:
+uses: actions/checkout@v4
+name: Original-Mod laden (fester Stand)
+run: |
+  git clone https://github.com/KURONAMI333/music-disc-maker upstream
+  git -C upstream checkout 2b826c227c52447df9f8601fbf350ef790231b6e
+name: Anpassungen einspielen
+run: python3 apply_patch.py upstream
+uses: actions/setup-java@v4
+with:
+  distribution: temurin
+  java-version: |
+    17
+    25
+    21
+name: Kompatibilitaets-Bibliotheken laden
+working-directory: upstream
+run: python3 tools/fetch_compat_libs.py
+uses: gradle/actions/setup-gradle@v4
+name: Bauen (${{ matrix.node }})
+working-directory: upstream
+run: |
+  chmod +x gradlew./gradlew :fabric:${{ matrix.node }}:${{ matrix.task }} --no-daemon --stacktrace
+name: Fertige Dateien einsammeln
+run: |
+  mkdir -p out
+  find upstream/fabric -path '/build/libs/.jar' ! -name '-sources.jar' ! -name '-dev.jar' -exec cp {} out/ ;
+  ls -la out
+uses: actions/upload-artifact@v4
+with:
+  name: music-disc-maker-custom-${{ matrix.node }}
+  path: out/*.jar
