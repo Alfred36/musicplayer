@@ -60,7 +60,7 @@ print("Kreativ-Tab angepasst")
 # 3) Golden Jukebox: Reichweite max. 15
 be = root / "common/src/main/java/com/kuronami/musicdiscmaker/block/GoldenJukeboxBlockEntity.java"
 text = be.read_bytes().decode("utf-8")
-text, n1 = re.subn(r"public static final int RANGE_MAX = 256;", "public static final int RANGE_MAX = 15;", text)
+text, n1 = re.subn(r"public static final int RANGE_MAX = 256;", "public static final int RANGE_MAX = 35;", text)
 text, n2 = re.subn(r"public static final int RANGE_DEFAULT = 64;", "public static final int RANGE_DEFAULT = 15;", text)
 assert n1 == 1 and n2 == 1, "Reichweiten-Konstanten nicht gefunden"
 be.write_bytes(text.encode("utf-8"))
